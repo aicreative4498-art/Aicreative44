@@ -1,0 +1,3 @@
+import { i18n } from "@/lib/i18n"; import { money } from "@/lib/format";
+export async function Totals({ q, known }: { q: any; known: boolean }) { const { t, lang } = await i18n(); const R = ([l, v, b]: [string, string, boolean?]) => <div key={l} className={`flex justify-between gap-4 ${b ? "border-t border-line pt-3 text-lg font-semibold" : ""}`}><dt>{t(l)}</dt><dd className="text-end tabular-nums">{v}</dd></div>;
+  return <dl className="grid gap-2 text-sm">{([["Total HT", money(q.subtotal, lang)], ["Livraison", !known ? t("Calculée à l'étape suivante") : q.delivery_pending ? t("À confirmer par notre équipe") : money(q.delivery_fee, lang)], ["TVA", money(q.vat, lang)], ["Total TTC", money(q.total, lang), true]] as [string, string, boolean?][]).map(R)}</dl>; }

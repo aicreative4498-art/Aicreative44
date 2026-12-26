@@ -1,0 +1,2 @@
+import { i18n } from "@/lib/i18n"; import { Flash, Input, Post } from "@/components/ui";
+export default async function Reset() { const { t } = await i18n(); return <div className="wrap max-w-md pt-12"><h1 className="mb-6">{t("Nouveau mot de passe")}</h1><Flash /><Post to="/api/auth/reset" back="/reset" className="grid gap-4"><Input label={t("Nouveau mot de passe")} name="password" type="password" required minLength={10} autoComplete="new-password" hint={t("10 caractères minimum")} /><button className="btn">{t("Enregistrer")}</button></Post></div>; }

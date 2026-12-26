@@ -1,0 +1,2 @@
+import { clientIp, go, handler, limited, report } from "@/lib/http"; import { ApiError, auth } from "@/lib/api";
+export const POST = handler(async (f) => { if (await limited(`forgot:${await clientIp()}`, 5, 3600)) throw new ApiError("Trop de tentatives. Réessayez dans quelques minutes."); await auth("recover", { email: (f.email ?? "").trim().toLowerCase() }).catch((e) => report(e, "recover")); return go("/forgot", { ok: "Si un compte existe pour cette adresse, un e-mail vient d'être envoyé." }); });

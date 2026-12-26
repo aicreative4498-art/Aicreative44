@@ -1,0 +1,4 @@
+import type { ReactNode } from "react"; import { redirect } from "next/navigation"; import { me } from "@/lib/api"; import { Shell } from "@/components/shell";
+export const metadata = { title: "Mon compte", robots: { index: false } };
+export default async function Account({ children }: { children: ReactNode }) { const u = await me(); if (!u) redirect("/login?next=/account"); if (!u.customer_id) redirect(u.is_staff ? "/admin" : "/");
+  return <Shell home="/account" name={u.full_name} unread={u.unread} nav={[{ items: [["/account", "Tableau de bord"], ["/account/orders", "Mes commandes"], ["/account/documents/invoices", "Mes factures"], ["/account/documents/purchase-orders", "Mes bons de commande"], ["/account/documents/delivery-notes", "Mes bons de livraison"], ["/account/documents/exit-notes", "Mes bons de sortie"], ["/account/payments", "Mes paiements"], ["/account/profile", "Mon profil"], ["/account/support", "Assistance"]] }]}>{children}</Shell>; }

@@ -1,0 +1,8 @@
+import { plugin } from "bun"; import { AsyncLocalStorage } from "node:async_hooks"; import { createElement } from "react";
+export const ctx = new AsyncLocalStorage<{ req: Request; cookies: Map<string, string>; cache: Map<any, any> }>(); export class Redirect extends Error { constructor(public to: string) { super("redirect"); } } export class NotFound extends Error {}
+const jar = () => { const c = ctx.getStore()!.cookies; return { get: (n: string) => (c.has(n) ? { name: n, value: c.get(n)! } : undefined) }; };
+export const parseCookies = (h: string | null) => new Map((h ?? "").split(/;\s*/).filter(Boolean).map((x) => { const i = x.indexOf("="); return [x.slice(0, i), decodeURIComponent(x.slice(i + 1))] as [string, string]; }));
+class NextResponse extends Response { cookies = { set: (n: string, v: string, o: any = {}) => this.headers.append("Set-Cookie", `${n}=${encodeURIComponent(v)}; Path=/; HttpOnly; Max-Age=${o.maxAge ?? 0}`), delete: (n: string) => this.headers.append("Set-Cookie", `${n}=; Path=/; Max-Age=0`) }; static next() { const r = new NextResponse(null); (r as any).isNext = true; return r; } static redirect(u: any) { return new NextResponse(null, { status: 307, headers: { Location: u.pathname + u.search } }); } }
+plugin({ name: "next", setup(b) {
+  const m = (n: string, e: any) => b.module(n, () => ({ exports: e, loader: "object" })); m("next/link", { default: ({ href, ...p }: any) => createElement("a", { href, ...p }) }); m("next/headers", { cookies: async () => jar(), headers: async () => ctx.getStore()!.req.headers }); m("next/server", { NextResponse });
+  m("next/navigation", { redirect: (t: string) => { throw new Redirect(t); }, notFound: () => { throw new NotFound(); } }); } });

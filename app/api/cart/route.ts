@@ -1,0 +1,4 @@
+import { go, handler } from "@/lib/http"; import { MAX_LINES, qty, readCart, store } from "@/lib/cart"; import { ApiError } from "@/lib/api";
+export const POST = handler(async (f) => { if (!/^[0-9a-f-]{36}$/.test(f.variant_id ?? "")) throw new ApiError("Produit indisponible"); const c = await readCart(), q = qty(f.quantity), i = c.findIndex((x) => x.variant_id === f.variant_id);
+  if (f.op === "add") { if (!q) throw new ApiError("Quantité invalide"); if (i >= 0) c[i].quantity = Math.round((c[i].quantity + q) * 1000) / 1000; else if (c.length >= MAX_LINES) throw new ApiError("Le panier est limité à 45 articles différents"); else c.push({ variant_id: f.variant_id, quantity: q }); return go("/cart", { ok: "Ajouté au panier", cookies: [store("cart", c)] }); }
+  if (i >= 0) { if (q) c[i].quantity = q; else c.splice(i, 1); } return go("/cart", { ok: "Panier mis à jour", cookies: [store("cart", c)] }); });

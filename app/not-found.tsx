@@ -1,0 +1,2 @@
+import Link from "next/link"; import { i18n } from "@/lib/i18n"; import { Logo } from "@/components/ui";
+export default async function NotFound() { const { t } = await i18n(); return <main className="wrap grid min-h-dvh place-content-center justify-items-center gap-4 text-center"><Logo /><h1>{t("Page introuvable")}</h1><p className="text-mute">{t("Cette page n'existe pas ou vous n'y avez pas accès.")}</p><Link className="btn" href="/">{t("Accueil")}</Link></main>; }

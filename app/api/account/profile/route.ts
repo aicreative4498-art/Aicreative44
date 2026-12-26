@@ -1,0 +1,2 @@
+import { go, handler } from "@/lib/http"; import { ApiError, rpc } from "@/lib/api"; import { phone } from "@/lib/format";
+export const POST = handler(async (f) => { const p = phone(f.phone); if (p === null) throw new ApiError("Numéro de téléphone invalide"); const { back: _b, ...rest } = f; await rpc("update_my_profile", { p: { ...rest, phone: p } }); return go("/account/profile", { ok: "Profil enregistré" }); });

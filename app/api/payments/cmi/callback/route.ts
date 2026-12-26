@@ -1,0 +1,6 @@
+import { rpc } from "@/lib/api"; import { cmiVerify } from "@/lib/cmi"; import { report } from "@/lib/http";
+/** Appel serveur à serveur de la CMI : seul endroit où un paiement en ligne peut devenir « vérifié ». */
+export async function POST(req: Request) {
+  const p: Record<string, string> = {}; (await req.formData()).forEach((v, k) => { p[k] = String(v); }); const text = (s: string) => new Response(s, { headers: { "Content-Type": "text/plain" } });
+  if (!cmiVerify(p) || !/^[0-9a-f-]{36}$/.test(p.oid ?? "")) { await report(new Error("Signature CMI invalide")); return text("FAILURE"); } const ok = p.ProcReturnCode === "00" && (p.currency ?? "504") === "504"; const keep = Object.fromEntries(Object.entries(p).filter(([k]) => ["oid", "amount", "currency", "ProcReturnCode", "Response", "TransId", "AuthCode", "mdStatus", "maskedCreditCard"].includes(k)));
+  try { const r = await rpc<string>("gateway_result", { p_payment: p.oid, p_ok: ok, p_amount: Number(p.amount), p_reference: p.TransId ?? null, p_payload: keep }, { service: true }); return text(["verified", "already_verified"].includes(r) && ok ? "ACTION=POSTAUTH" : r === "failed" && !ok ? "APPROVED" : "FAILURE"); } catch (e) { await report(e, "cmi"); return text("FAILURE"); } }

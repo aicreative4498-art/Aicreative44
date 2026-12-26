@@ -1,0 +1,2 @@
+import { i18n } from "@/lib/i18n"; import { Flash, Input, Post } from "@/components/ui";
+export default async function Forgot() { const { t } = await i18n(); return <div className="wrap max-w-md pt-12"><h1 className="mb-6">{t("Mot de passe oublié")}</h1><Flash /><Post to="/api/auth/forgot" back="/forgot" className="grid gap-4"><Input label={t("Adresse e-mail")} name="email" type="email" required autoComplete="email" /><button className="btn">{t("Recevoir le lien")}</button></Post></div>; }

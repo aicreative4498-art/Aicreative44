@@ -1,0 +1,2 @@
+import { cookie, go, handler } from "@/lib/http"; import { me, rpc } from "@/lib/api";
+export const POST = handler(async (f, req) => { const l = ["fr", "ar", "en"].includes(f.lang) ? f.lang : "fr"; if (await me()) await rpc("set_my_locale", { l }); const ref = req.headers.get("referer"); return go(ref ? new URL(ref).pathname + new URL(ref).search : "/", { cookies: [cookie("lang", l, 31536000)] }); });

@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@font-face { font-family: "DM Sans"; src: url("/fonts/dm-sans.woff") format("woff"); font-weight: 100 1000; font-display: swap; }
+@theme {
+  --font-sans: "DM Sans", "Segoe UI", system-ui, "Noto Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --color-ink: #14171f; --color-mute: #5b6472; --color-line: #dde2ea; --color-mist: #f3f5f8;
+  --color-royal: #1e4989; --color-royal-deep: #163766; --color-brick: #8f1f18; --color-amber: #ee9d47; --color-sky: #4191cf;
+}
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { @apply bg-white text-ink antialiased; }
+  h1 { @apply text-3xl font-semibold tracking-tight text-balance; } h2 { @apply text-xl font-semibold tracking-tight; } h3 { @apply font-semibold; }
+  :focus-visible { outline: 2px solid var(--color-sky); outline-offset: 2px; }
+  .grid > *, .flex > main { min-width: 0; }
+  summary { cursor: pointer; } summary::-webkit-details-marker { display: none; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+}
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6; }
+  .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-royal px-5 text-sm font-semibold text-white transition-colors hover:bg-royal-deep; }
+  .btn-line { @apply border border-line bg-white text-ink hover:bg-mist; } .btn-red { @apply bg-brick hover:bg-[#741711]; } .btn-sm { @apply min-h-9 px-3 text-[13px]; }
+  .input { @apply min-h-11 w-full rounded-md border border-line bg-white px-3 text-base sm:text-sm; } textarea.input { @apply py-2; } .input-sm { @apply min-h-9 px-2 sm:text-[13px]; }
+  .link { @apply font-medium text-royal underline-offset-4 hover:underline; }
+  .table { @apply w-full text-sm; } .table th { @apply border-b border-line px-3 py-2 text-start text-xs font-medium whitespace-nowrap text-mute; } .table td { @apply border-b border-line px-3 py-2.5 align-top; } .table .n { @apply text-end tabular-nums whitespace-nowrap; } .table tbody tr:hover { @apply bg-mist/60; }
+  .panel { @apply rounded-lg border border-line bg-white; }
+}
+/* Colonnes du logo : mêmes hauteurs relatives, mêmes couleurs, même ligne de toit. */
+.tower { clip-path: polygon(0 var(--l), 50% var(--c), 100% var(--r), 100% 100%, 0 100%); }
+[dir="rtl"] .tower { clip-path: polygon(0 var(--r), 50% var(--c), 100% var(--l), 100% 100%, 0 100%); }
+@media print { header, footer, nav, .no-print { display: none !important; } }

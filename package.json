@@ -1,0 +1,34 @@
+{
+  "name": "groupe-siouri",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test:db": "tests/db_reset.sh && bun test tests/db.test.ts",
+    "test:unit": "bun test tests/unit.test.ts",
+    "test:e2e": "bun tests/harness/e2e.ts",
+    "format": "prettier --write --print-width 120 app components lib middleware.ts instrumentation.ts tests"
+  },
+  "dependencies": {
+    "next": "^15.5.7",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0",
+    "prettier": "^3.6.0"
+  }
+}

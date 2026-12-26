@@ -1,0 +1,2 @@
+import { go, handler } from "@/lib/http"; import { rpc } from "@/lib/api"; import { qty } from "@/lib/cart";
+export const POST = handler(async (f) => { await rpc("record_payment", { p_order: f.order_id, p_method: f.method, p_amount: qty(f.amount), p_reference: f.reference, p_paid_on: f.paid_on || null }); return go(f.back.startsWith("/account/") ? f.back : "/account/payments", { ok: "Paiement enregistré, en attente de vérification" }); });

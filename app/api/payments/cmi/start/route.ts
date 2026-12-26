@@ -1,0 +1,4 @@
+import { handler, siteUrl } from "@/lib/http"; import { ApiError, rpc } from "@/lib/api"; import { cmiForm, cmiReady } from "@/lib/cmi"; import { lang } from "@/lib/i18n";
+const h = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const POST = handler(async (f) => { if (!cmiReady()) throw new ApiError("Le paiement par carte n'est pas encore activé"); const p = await rpc("start_online_payment", { p_order: f.order_id }); const l = await lang();
+  return new Response(`<!doctype html><meta charset="utf-8"><title>CMI</title><body onload="document.forms[0].submit()"><form method="post" action="${h(process.env.CMI_GATEWAY_URL!)}">${Object.entries(cmiForm(p, siteUrl(), l)).map(([k, v]) => `<input type="hidden" name="${h(k)}" value="${h(v)}">`).join("")}<button>Continuer vers le paiement sécurisé</button></form>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }); });

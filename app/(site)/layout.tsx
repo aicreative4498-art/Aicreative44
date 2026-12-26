@@ -1,0 +1,16 @@
+import Link from "next/link"; import type { ReactNode } from "react";
+import { group, me } from "@/lib/api"; import { i18n } from "@/lib/i18n"; import { readCart } from "@/lib/cart"; import { showPhone } from "@/lib/format"; import { Langs, Logo } from "@/components/ui";
+export default async function Site({ children }: { children: ReactNode }) {
+  const [{ t }, u, g, cart] = await Promise.all([i18n(), me(), group(), readCart()]);
+  const nav: [string, string][] = [["/", "Accueil"], ["/products", "Produits"], ["/categories", "Catégories"], ["/brands", "Marques"], ["/about", "À propos"], ["/contact", "Contact"]];
+  const account = u ? (u.is_staff ? ["/admin", "Administration"] : ["/account", "Mon compte"]) : ["/login", "Connexion"];
+  return <div className="flex min-h-dvh flex-col"><header className="sticky top-0 z-20 border-b border-line bg-white">
+    <div className="wrap flex h-16 items-center gap-3 lg:gap-6"><Link href="/" className="shrink-0"><Logo src={g?.logo_path ?? undefined} className="h-8 sm:h-10" /></Link>
+      <nav className="hidden flex-1 gap-5 text-sm font-medium lg:flex">{nav.slice(1).map(([h, l]) => <Link key={h} href={h} className="whitespace-nowrap hover:text-royal">{t(l)}</Link>)}</nav>
+      <div className="ms-auto flex items-center gap-1 sm:gap-3"><div className="hidden lg:block"><Langs back="/" /></div><Link href={account[0]} className="hidden min-h-11 items-center px-2 text-sm font-medium whitespace-nowrap hover:text-royal sm:flex">{t(account[1])}</Link>
+        <Link href="/cart" className="flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm font-semibold whitespace-nowrap">{t("Panier")}<span className="grid h-5 min-w-5 place-items-center rounded-full bg-royal px-1.5 text-xs text-white tabular-nums">{cart.length}</span></Link>
+        <details className="group relative lg:hidden"><summary className="btn btn-line btn-sm min-h-11 list-none">{t("Menu")}</summary><nav className="fixed inset-x-0 top-16 z-30 grid border-b border-line bg-white p-4 shadow-lg">{[...nav, account].map(([h, l]) => <Link key={h} href={h} className="flex min-h-12 items-center border-b border-line font-medium">{t(l)}</Link>)}<div className="pt-3"><Langs back="/" /></div></nav></details></div></div>
+    <form action="/products" className="wrap flex gap-2 pb-3" role="search"><input className="input bg-mist" type="search" name="q" aria-label={t("Rechercher")} placeholder={t("Rechercher un produit, une référence…")} /><button className="btn">{t("Rechercher")}</button></form></header>
+    <main className="flex-1">{children}</main>
+    <footer className="mt-20 border-t border-line bg-mist"><div className="wrap grid gap-8 py-10 text-sm sm:grid-cols-3"><div><Logo src={g?.logo_path ?? undefined} className="h-9" /></div><nav className="grid content-start gap-2">{nav.slice(1).map(([h, l]) => <Link key={h} href={h} className="hover:text-royal">{t(l)}</Link>)}</nav><address className="grid content-start gap-2 text-mute not-italic">{[g?.address, g?.city].filter(Boolean).join(", ")}{g?.phone ? <a href={`tel:${g.phone}`} dir="ltr" className="text-start">{showPhone(g.phone)}</a> : null}{g?.email ? <a href={`mailto:${g.email}`}>{g.email}</a> : null}</address></div></footer></div>;
+}

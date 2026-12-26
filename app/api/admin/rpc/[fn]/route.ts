@@ -1,0 +1,2 @@
+import { go, handler, safePath } from "@/lib/http"; import { rpc } from "@/lib/api"; import { ACTIONS } from "@/lib/actions"; import { readCart, store } from "@/lib/cart";
+export const POST = handler(async (f, _r, _raw, ctx) => { const { fn } = await ctx.params, a = Object.hasOwn(ACTIONS, fn) ? ACTIONS[fn] : null; if (!a) return new Response("Introuvable", { status: 404 }); const r = await rpc(fn, a.args(f, a.clear ? await readCart(a.clear) : [])); return go(a.to ? a.to(r, f) : safePath(f.back, "/admin"), { ok: a.ok, cookies: a.clear ? [store(a.clear, [])] : [] }); });

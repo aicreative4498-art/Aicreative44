@@ -1,0 +1,3 @@
+import { clientIp, go, handler, limited } from "@/lib/http"; import { ApiError, me, rpc } from "@/lib/api"; import { phone } from "@/lib/format";
+export const POST = handler(async (f) => { if (await limited(`contact:${await clientIp()}`, 5, 3600)) throw new ApiError("Trop de tentatives. Réessayez dans quelques minutes."); const p = phone(f.phone); if (p === null) throw new ApiError("Numéro de téléphone invalide");
+  await rpc("create_support_request", { p: { name: f.name, email: f.email, phone: p, subject: f.subject, message: f.message } }, { service: !(await me()) }); return go("/contact", { ok: "Message envoyé. Nous vous répondrons rapidement." }); });

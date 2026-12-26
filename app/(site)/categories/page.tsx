@@ -1,0 +1,4 @@
+import Link from "next/link"; import { list } from "@/lib/api"; import { i18n } from "@/lib/i18n";
+export const metadata = { title: "Catégories" };
+export default async function Categories() { const [{ t, pick }, c] = await Promise.all([i18n(), list("categories", { where: { is_active: "is.true" }, order: "sort,name_fr" })]);
+  return <div className="wrap pt-8"><h1 className="mb-8">{t("Catégories")}</h1><ul className="grid gap-x-10 sm:grid-cols-2">{c.filter((x) => !x.parent_id).map((x) => <li key={x.id} className="border-t border-line py-6"><h2><Link href={`/products?category=${x.slug}`} className="hover:text-royal">{pick(x, "name")}</Link></h2><ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">{c.filter((y) => y.parent_id === x.id).map((y) => <li key={y.id}><Link className="link" href={`/products?category=${y.slug}`}>{pick(y, "name")}</Link></li>)}</ul></li>)}</ul></div>; }

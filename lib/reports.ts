@@ -1,0 +1,1 @@
+export const REPORTS: Record<string, string> = { sales: "Ventes", products: "Ventes par produit", inventory: "Stock", customers: "Clients", suppliers: "Fournisseurs", payments: "Paiements", branches: "Performance des succursales" };

@@ -1,0 +1,3 @@
+import { go, handler } from "@/lib/http"; import { rpc } from "@/lib/api"; import { readCart, store } from "@/lib/cart";
+export const POST = handler(async (f) => { const items = await readCart(); const ids = await rpc<string[]>("place_order", { p: { items, billing_address_id: f.billing_address_id, delivery_address_id: f.delivery_mode === "pickup" ? null : f.delivery_address_id, delivery_mode: f.delivery_mode, payment_method: f.payment_method, notes: f.notes, client_key: f.client_key } });
+  return go(ids.length === 1 ? `/account/orders/${ids[0]}` : "/account/orders", { ok: "Commande enregistrée", cookies: [store("cart", [])] }); });
