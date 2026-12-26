@@ -47,6 +47,8 @@ Supabase's security advisor lists the `catalog` views and the business functions
 | SMS_WEBHOOK_URL, SMS_WEBHOOK_TOKEN | SMS | Gateway receiving `{to, text}` |
 | ERROR_WEBHOOK_URL | Advised | Receives each server error |
 
+The scheduled task (e-mails, reminders) runs once a day because the free Vercel plan allows no more. On Vercel Pro, change it to `*/10 * * * *` in `vercel.json`.
+
 Point an uptime monitor at `/api/health`.
 
 ## 3. First administrator
